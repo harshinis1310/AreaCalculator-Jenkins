@@ -7,48 +7,52 @@ pipeline {
     }
 
     stages {
+
+        stage('Checkout SCM') {
+            steps {
+                echo 'Starting pipeline'
+            }
+        }
+
+        stage('Tool Install') {
+            steps {
+                echo 'JDK and Maven configured'
+            }
+        }
+
         stage('Git Checkout') {
             steps {
-                echo 'Getting project from GitHub'
                 checkout scm
             }
         }
 
         stage('Validate') {
             steps {
-                echo 'Validating Maven project'
                 bat 'mvn validate'
             }
         }
 
         stage('Build and Test') {
             steps {
-                echo 'Building and testing Area Calculator'
-                bat 'mvn clean package'
+                bat 'mvn clean test package'
             }
-            post {
-                always {
-                    junit '**/target/surefire-reports/*.xml'
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=AreaCalculator -Dsonar.projectName=AreaCalculator'
                 }
             }
         }
     }
-    
-    stage('SonarQube Analysis') {
-        steps {
-            withSonarQubeEnv('SonarQube') {
-                 bat 'mvn sonar:sonar -Dsonar.projectKey=AreaCalculator -Dsonar.projectName=AreaCalculator'
-        }
-    }
-}
-
 
     post {
         success {
             echo 'Area Calculator Pipeline Successful!'
         }
         failure {
-            echo 'Pipeline Failed!'
+            echo 'Area Calculator Pipeline Failed!'
         }
     }
 }
