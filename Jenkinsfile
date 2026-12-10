@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -5,6 +6,7 @@ pipeline {
         jdk 'jdk17'
         maven 'maven3'
     }
+
     stages {
 
         stage('Git Checkout') {
@@ -32,6 +34,14 @@ pipeline {
                 }
             }
         }
+
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=AreaCalculator'
+                }
+            }
+        }
     }
 
     post {
@@ -43,3 +53,5 @@ pipeline {
         }
     }
 }
+
+
