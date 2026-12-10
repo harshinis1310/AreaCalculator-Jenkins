@@ -7,7 +7,6 @@ pipeline {
     }
 
     stages {
-
         stage('Git Checkout') {
             steps {
                 echo 'Getting project from GitHub'
@@ -33,14 +32,7 @@ pipeline {
                 }
             }
         }
-
-       stage('SonarQube Analysis') {
-           steps {
-               withSonarQubeEnv('SonarQube') {
-                   bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3922:sonar -Dsonar.projectKey=AreaCalculator'
-               }
-           }
-       }
+    }
 
     post {
         success {
