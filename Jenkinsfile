@@ -33,6 +33,15 @@ pipeline {
             }
         }
     }
+    
+    stage('SonarQube Analysis') {
+        steps {
+            withSonarQubeEnv('SonarQube') {
+                 bat 'mvn sonar:sonar -Dsonar.projectKey=AreaCalculator -Dsonar.projectName=AreaCalculator'
+        }
+    }
+}
+
 
     post {
         success {
